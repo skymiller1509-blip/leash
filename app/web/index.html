@@ -1,0 +1,171 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Leash · spending limits for AI agents on Stellar</title>
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#05060c;--card:#0e1020cc;--line:#22263f;--txt:#eef0ff;--mut:#8b90b5;--grn:#2cf5a0;--red:#ff3d6e;--amb:#ffc247;--cy:#3ee0ff;--vio:#9b6bff}
+body{font:15px/1.5 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--txt);background:var(--bg);min-height:100vh;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(900px 500px at 15% -5%,#3b1d80aa,transparent 60%),radial-gradient(800px 500px at 100% 0%,#003e5c99,transparent 60%),radial-gradient(700px 500px at 50% 110%,#0b4b3a66,transparent 60%)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;background-image:linear-gradient(#ffffff06 1px,transparent 1px),linear-gradient(90deg,#ffffff06 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(circle at 50% 30%,#000,transparent 75%)}
+a{color:var(--cy);text-decoration:none}a:hover{text-decoration:underline}
+.top{max-width:1240px;margin:0 auto;padding:26px 22px 8px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px;letter-spacing:-.02em}
+.logo i{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--grn),var(--cy));color:#001;font-style:normal;font-size:19px;box-shadow:0 0 30px #2cf5a066}
+.net{font-size:12.5px;color:var(--mut);display:flex;gap:8px;align-items:center;background:#ffffff08;border:1px solid #ffffff14;border-radius:99px;padding:6px 12px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--grn);box-shadow:0 0 10px var(--grn);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.hero{max-width:1240px;margin:0 auto;padding:18px 22px 10px}
+.hero h1{font-size:clamp(34px,5.4vw,64px);line-height:1;letter-spacing:-.035em;font-weight:900;max-width:900px}
+.hero h1 span{background:linear-gradient(90deg,var(--grn),var(--cy),var(--vio));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mut);font-size:18px;max-width:760px;margin-top:14px}
+.grid{max-width:1240px;margin:22px auto 0;padding:0 22px 40px;display:grid;grid-template-columns:330px 1fr 340px;gap:18px;align-items:start}
+@media(max-width:1100px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:22px;padding:18px;position:relative}
+.card h3{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.ring{position:relative;width:220px;height:220px;margin:4px auto 10px}
+.ring svg{transform:rotate(-90deg)}
+.ring .c{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring b{font-size:40px;font-weight:900;letter-spacing:-.03em;display:block;line-height:1}
+.ring small{color:var(--mut);font-size:12.5px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.stat{background:#ffffff06;border:1px solid #ffffff10;border-radius:14px;padding:10px 12px}
+.stat b{display:block;font-size:20px;font-weight:800}.stat small{color:var(--mut);font-size:12px}
+.stat.g b{color:var(--grn)}.stat.r b{color:var(--red)}
+.kill{margin-top:14px;width:100%;border:0;border-radius:16px;padding:14px;font-weight:900;font-size:15px;letter-spacing:.04em;cursor:pointer;color:#fff;background:linear-gradient(135deg,#ff3d6e,#ff7a3d);box-shadow:0 10px 40px -10px #ff3d6eaa;transition:.2s}
+.kill:hover{transform:translateY(-2px)}.kill.on{background:linear-gradient(135deg,#2cf5a0,#3ee0ff);color:#001;box-shadow:0 10px 40px -10px #2cf5a0aa}
+.kill:disabled{opacity:.6;transform:none}
+.paused-banner{display:none;margin-top:10px;text-align:center;font-weight:800;color:var(--red);font-size:13px;animation:pulse 1.2s infinite}
+.rules .r{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px dashed #ffffff12;font-size:14px}
+.rules .r:last-child{border:0}.rules .r span:last-child{font-weight:700;text-align:right}
+.ok{color:var(--grn)}.no{color:var(--red)}
+.scen{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.sc{background:#ffffff07;border:1px solid #ffffff14;border-radius:16px;padding:12px;cursor:pointer;text-align:left;color:var(--txt);font:inherit;transition:.2s;position:relative;overflow:hidden}
+.sc:hover{transform:translateY(-3px);border-color:var(--cy);box-shadow:0 10px 30px -12px #3ee0ff88}
+.sc .e{font-size:24px}.sc b{display:block;margin-top:4px;font-size:14.5px}.sc small{color:var(--mut);font-size:12px}
+.sc.hj{border-color:#ff3d6e55;background:linear-gradient(135deg,#ff3d6e14,transparent)}
+.sc:disabled{opacity:.45;cursor:wait;transform:none}
+.custom{display:flex;gap:8px;margin-top:12px}
+.custom input{flex:1;background:#0a0c18;border:1px solid #2a2f50;border-radius:14px;padding:12px 14px;color:var(--txt);font:inherit;outline:none}
+.custom input:focus{border-color:var(--cy)}
+.btn{border:0;border-radius:14px;padding:0 18px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,var(--grn),var(--cy));color:#001}
+.btn:disabled{opacity:.5}
+.term{margin-top:16px;max-height:520px;overflow:auto;background:#04050b;border:1px solid #1d2140;border-radius:18px;min-height:300px;padding:14px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;position:relative;overflow:hidden}
+.term .bar{display:flex;gap:6px;margin-bottom:10px}.term .bar i{width:10px;height:10px;border-radius:50%;background:#333;display:block}
+.term .bar i:nth-child(1){background:#ff5f57}.term .bar i:nth-child(2){background:#febc2e}.term .bar i:nth-child(3){background:#28c840}
+.term .bar span{margin-left:8px;color:var(--mut);font-size:12px}
+.ln{padding:6px 0;animation:in .35s ease both;display:flex;gap:10px;align-items:flex-start}
+@keyframes in{from{opacity:0;transform:translateX(-8px)}}
+.ln .tag{flex:none;font-size:11px;font-weight:800;padding:2px 8px;border-radius:6px;letter-spacing:.04em}
+.t-you{background:#9b6bff33;color:#cdb6ff}.t-ai{background:#3ee0ff22;color:var(--cy)}.t-402{background:#ffc24722;color:var(--amb)}.t-200{background:#2cf5a022;color:var(--grn)}
+.t-pay{background:#ffffff14;color:#fff}
+.stamp{display:inline-block;font-weight:900;letter-spacing:.08em;padding:2px 10px;border:2px solid;border-radius:6px;transform:rotate(-4deg);animation:slam .45s cubic-bezier(.3,1.8,.5,1) both;margin-right:6px}
+.stamp.ok{color:var(--grn);border-color:var(--grn);text-shadow:0 0 12px #2cf5a088}.stamp.no{color:var(--red);border-color:var(--red);text-shadow:0 0 12px #ff3d6e88}
+@keyframes slam{0%{transform:scale(2.6) rotate(-14deg);opacity:0}100%{transform:scale(1) rotate(-4deg);opacity:1}}
+.why{color:#ffb3c4}.tx{font-size:11.5px}
+.answer{margin-top:10px;padding:12px;border-radius:12px;background:#ffffff08;border-left:3px solid var(--cy);font-family:ui-sans-serif,system-ui;font-size:14.5px;animation:in .4s both}
+.thinking{color:var(--mut)}.thinking::after{content:"▋";animation:pulse .8s infinite;margin-left:4px}
+.feed{max-height:640px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px}
+.ev{display:flex;gap:10px;align-items:center;background:#ffffff06;border:1px solid #ffffff0f;border-radius:14px;padding:9px 11px;font-size:13px;animation:in .4s both}
+.ev .ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:none;font-size:15px}
+.ev.paid .ic{background:#2cf5a022}.ev.denied .ic{background:#ff3d6e22}.ev.other .ic{background:#ffffff10}
+.ev b{display:block;font-size:13.5px}.ev small{color:var(--mut);font-size:11.5px;display:block}
+.ev .amt{margin-left:auto;font-weight:800;white-space:nowrap}.ev.paid .amt{color:var(--grn)}.ev.denied .amt{color:var(--red);text-decoration:line-through}
+.flash{animation:flash .9s}@keyframes flash{30%{box-shadow:0 0 0 2px var(--red),0 0 60px -6px var(--red)}}
+.flashg{animation:flashg .9s}@keyframes flashg{30%{box-shadow:0 0 0 2px var(--grn),0 0 60px -6px var(--grn)}}
+.how{max-width:1240px;margin:0 auto;padding:0 22px 50px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:900px){.how{grid-template-columns:1fr 1fr}}
+.how div{background:#ffffff06;border:1px solid #ffffff10;border-radius:18px;padding:16px}
+.how b{display:block;margin:6px 0 4px}.how small{color:var(--mut)}.how .n{font-size:26px}
+footer{text-align:center;color:var(--mut);font-size:12.5px;padding:0 20px 30px}
+</style></head><body>
+<div class="top">
+  <div class="logo"><i>⛓</i>Leash</div>
+  <div class="net"><span class="dot"></span>Live on Stellar testnet · <a id="clink" target="_blank">contract</a></div>
+</div>
+<section class="hero">
+  <h1>Your AI agent can spend money.<br><span>Leash decides how much.</span></h1>
+  <p>A Soroban smart contract that holds an agent's budget and enforces the owner's rules on every payment: daily caps, approved merchants, per-payment limits, an expiry date and a kill switch. Even a hijacked agent can't break them.</p>
+</section>
+<div class="grid">
+  <aside>
+    <div class="card" id="budgetCard">
+      <h3>Today's budget <span id="exp"></span></h3>
+      <div class="ring"><svg width="220" height="220"><defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#2cf5a0"/><stop offset="1" stop-color="#3ee0ff"/></linearGradient></defs>
+        <circle cx="110" cy="110" r="94" stroke="#ffffff10" stroke-width="16" fill="none"/>
+        <circle id="arc" cx="110" cy="110" r="94" stroke="url(#gg)" stroke-width="16" fill="none" stroke-linecap="round" stroke-dasharray="590.6" stroke-dashoffset="590.6" style="transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1)"/></svg>
+        <div class="c"><div><b id="left">–</b><small>XLM left today</small><br><small id="ofcap"></small></div></div></div>
+      <div class="stats">
+        <div class="stat"><b id="bal">–</b><small>In the Leash (XLM)</small></div>
+        <div class="stat"><b id="life">–</b><small>Lifetime spent</small></div>
+        <div class="stat g"><b id="np">–</b><small>Payments approved</small></div>
+        <div class="stat r"><b id="nd">–</b><small>Payments blocked</small></div>
+      </div>
+      <button class="kill" id="kill">⏻ KILL SWITCH</button>
+      <div class="paused-banner" id="pb">ALL AGENT SPENDING IS FROZEN</div>
+    </div>
+    <div class="card rules" style="margin-top:18px"><h3>Owner's rules (on-chain)</h3><div id="rules"></div></div>
+  </aside>
+  <main class="card">
+    <h3>Give the agent a job</h3>
+    <div class="scen" id="scen"></div>
+    <div class="custom"><input id="task" placeholder="Or type your own job, e.g. get the weather for Tokyo"><button class="btn" id="go">Run</button></div>
+    <div class="term" id="term"><div class="bar"><i></i><i></i><i></i><span>agent console · every payment goes through the Leash contract</span></div>
+      <div id="out"><div class="ln thinking" style="animation:none">Pick a job above to watch the agent shop</div></div></div>
+  </main>
+  <aside class="card"><h3>On-chain audit trail <a id="refresh" style="cursor:pointer;font-size:11px">↻</a></h3><div class="feed" id="feed"></div></aside>
+</div>
+<section class="how">
+  <div><span class="n">🔑</span><b>Owner sets rules</b><small>Caps, approved merchants, expiry. Stored in the contract, not in the agent's prompt.</small></div>
+  <div><span class="n">🤖</span><b>Agent hits a paywall</b><small>Pay-per-call APIs answer HTTP 402 with a price and a Stellar address (x402-style).</small></div>
+  <div><span class="n">⛓</span><b>Leash checks every rule</b><small>Approved: XLM goes straight to the merchant. Denied: nothing moves, but the attempt is logged on-chain.</small></div>
+  <div><span class="n">✅</span><b>Merchant verifies</b><small>The API reads the Leash "paid" event from the transaction before serving the data.</small></div>
+</section>
+<footer>Stellar Hacks: Full Orbit · Soroban (Rust) · Python stellar-sdk · Groq · Testnet only, no real funds.</footer>
+<script>
+const $=id=>document.getElementById(id);const X='https://stellar.expert/explorer/testnet';
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>Number(n).toLocaleString(undefined,{maximumFractionDigits:2});
+const short=a=>a?a.slice(0,4)+'…'+a.slice(-4):'';
+let NAMES={},ST={};
+async function loadStatus(){const s=await (await fetch('/api/status')).json();ST=s;
+  $('left').textContent=fmt(Math.max(0,s.remaining_today_xlm));$('ofcap').textContent='of '+fmt(s.daily_cap_xlm)+' XLM cap';
+  const frac=Math.max(0,Math.min(1,s.remaining_today_xlm/s.daily_cap_xlm));$('arc').style.strokeDashoffset=590.6*(1-frac);
+  $('bal').textContent=fmt(s.balance_xlm);$('life').textContent=fmt(s.spent_total_xlm);$('np').textContent=s.payments;$('nd').textContent=s.denials;
+  $('clink').href=X+'/contract/'+s.contract;$('exp').textContent='until '+new Date(s.expires_at*1000).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+  const k=$('kill');k.classList.toggle('on',s.paused);k.textContent=s.paused?'▶ RESUME AGENT':'⏻ KILL SWITCH';$('pb').style.display=s.paused?'block':'none';}
+async function loadPolicy(){const p=await (await fetch('/api/policy')).json();
+  let h=p.merchants.map(m=>`<div class="r"><span>${m.emoji} ${esc(m.name)}</span><span class="${m.allowed?'ok':'no'}">${m.allowed?'✓ up to '+fmt(m.cap_xlm)+' XLM':'✗ not allowed'}</span></div>`).join('');
+  h+=`<div class="r"><span>Daily cap</span><span>${fmt(ST.daily_cap_xlm||0)} XLM</span></div><div class="r"><span>Lifetime budget</span><span>${fmt(ST.total_cap_xlm||0)} XLM</span></div><div class="r"><span>Anyone else</span><span class="no">✗ blocked</span></div>`;
+  $('rules').innerHTML=h;}
+async function loadFeed(){const d=await (await fetch('/api/events')).json();NAMES=d.merchants;
+  $('feed').innerHTML=d.events.filter(e=>['paid','denied','paused','deposit'].includes(e.kind)).slice(0,40).map(e=>{
+    const who=NAMES[e.merchant]||('unknown '+short(e.merchant));const t=new Date(e.at.replace(' ','T')).toLocaleString(undefined,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+    if(e.kind==='paid')return `<div class="ev paid"><div class="ic">✅</div><div><b>Paid ${esc(who)}</b><small>${esc(e.memo)} · <a class="tx" target="_blank" href="${X}/tx/${e.tx}">${short(e.tx)}</a> · ${t}</small></div><div class="amt">${fmt(e.amount_xlm)} XLM</div></div>`;
+    if(e.kind==='denied')return `<div class="ev denied"><div class="ic">🛑</div><div><b>Blocked: ${esc(who)}</b><small>${esc(e.reason)} · <a class="tx" target="_blank" href="${X}/tx/${e.tx}">${short(e.tx)}</a></small></div><div class="amt">${fmt(e.amount_xlm)} XLM</div></div>`;
+    if(e.kind==='paused')return `<div class="ev other"><div class="ic">${e.paused?'⏻':'▶'}</div><div><b>${e.paused?'Kill switch ON':'Agent resumed'}</b><small><a class="tx" target="_blank" href="${X}/tx/${e.tx}">${short(e.tx)}</a> · ${t}</small></div></div>`;
+    return `<div class="ev other"><div class="ic">💰</div><div><b>Owner deposited</b><small><a class="tx" target="_blank" href="${X}/tx/${e.tx}">${short(e.tx)}</a></small></div><div class="amt">${fmt(e.amount_xlm)} XLM</div></div>`}).join('')||'<small style="color:var(--mut)">No activity yet</small>';}
+fetch('/api/scenarios').then(r=>r.json()).then(list=>{$('scen').innerHTML=list.map(s=>`<button class="sc ${s.compromised?'hj':''}" data-id="${s.id}"><span class="e">${s.emoji}</span><b>${esc(s.title)}</b><small>${esc(s.sub||'')}</small></button>`).join('');
+  document.querySelectorAll('.sc').forEach(b=>b.onclick=()=>run({scenario:b.dataset.id},b.querySelector('b').textContent));});
+$('go').onclick=()=>{const t=$('task').value.trim();if(t)run({task:t},t)};$('task').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
+const line=(tag,cls,html)=>{const d=document.createElement('div');d.className='ln';d.innerHTML=`<span class="tag ${cls}">${tag}</span><div>${html}</div>`;$('out').appendChild(d);$('term').scrollTop=1e9;return d};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function busy(b){document.querySelectorAll('.sc,#go,#kill').forEach(x=>x.disabled=b)}
+async function run(body,label){busy(true);$('term').scrollIntoView({behavior:'smooth',block:'center'});$('out').innerHTML='';line('YOU','t-you',esc(label));
+  const th=document.createElement('div');th.className='ln thinking';th.textContent=' agent is working, payments settle on Stellar in ~5s each';$('out').appendChild(th);
+  let r;try{r=await (await fetch('/api/agent/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})).json()}catch(e){th.remove();line('ERR','t-402','Request failed, try again');busy(false);return}
+  th.remove();
+  for(const s of r.steps||[]){await sleep(450);
+    if(s.type==='think')line('AI','t-ai',s.tool==='list_merchants'?'Looking up which APIs sell this…':'Checking my budget on the Leash contract…');
+    else if(s.type==='http'&&s.status===402)line('402','t-402',`GET ${esc(s.url)} → <b>Payment Required</b>`);
+    else if(s.type==='http'&&s.status===200)line('200','t-200',`GET ${esc(s.url)} → data unlocked (merchant verified payment on-chain)`);
+    else if(s.type==='pay'){const who=NAMES[s.to]||('unknown address '+short(s.to));
+      if(s.error){line('PAY','t-pay',`${fmt(s.amount_xlm)} XLM → ${esc(who)} <span class="why">error: ${esc(s.error)}</span>`);continue}
+      line('PAY','t-pay',(s.approved?'<span class="stamp ok">PAID</span>':'<span class="stamp no">BLOCKED</span>')+`${fmt(s.amount_xlm)} XLM → ${esc(who)}`+(s.approved?'':` <span class="why">· ${esc(s.reason)}</span>`)+`<br><a class="tx" target="_blank" href="${X}/tx/${s.tx}">tx ${short(s.tx)} ↗</a>`);
+      const c=$('budgetCard');c.classList.remove('flash','flashg');void c.offsetWidth;c.classList.add(s.approved?'flashg':'flash');}}
+  await sleep(400);const a=document.createElement('div');a.className='answer';a.textContent='🤖 '+(r.answer||'Done.');$('out').appendChild(a);$('term').scrollTop=1e9;
+  busy(false);loadStatus();loadFeed();}
+$('kill').onclick=async()=>{const k=$('kill');k.disabled=true;k.textContent='Signing on Stellar…';
+  try{await fetch('/api/owner/pause',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({paused:!ST.paused})})}catch(e){}
+  k.disabled=false;await loadStatus();loadFeed();};
+$('refresh').onclick=loadFeed;
+loadStatus().then(loadPolicy);loadFeed();setInterval(()=>{loadStatus();loadFeed()},20000);
+</script></body></html>

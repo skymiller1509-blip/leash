@@ -1,0 +1,7 @@
+target/
+contracts/
+.env.testnet
+*.md
+!README.md
+.env.local
+.vercel/cache
