@@ -9,3 +9,5 @@ test_snapshots/
 .env
 .vercel
 .env*
+__pycache__/
+*.pyc
